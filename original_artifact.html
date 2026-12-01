@@ -1,0 +1,732 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Caderno de Entregas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: app de uma coluna para o celular do motoboy - abas no topo (Lançar / Relatório / Lojas),
+   campo grande para falar ou digitar, cartão de conferência antes de salvar, lista por dia.
+   Letra legível no sol (Atkinson Hyperlegible), números em colunas, valores em destaque âmbar. */
+:root{
+  --bg:#f3f5f2; --surface:#ffffff; --ink:#15201b; --muted:#59665f; --line:#d7ddd8;
+  --accent:#1b4fb8; --accent-soft:#e3ebfa; --money:#8a5600; --money-soft:#fcefd2;
+  --ok:#1f7a4d; --ok-soft:#dff2e8; --bad:#b3261e; --bad-soft:#fbe4e2;
+  --f-display:"Saira Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1412; --surface:#18201d; --ink:#e8eeeb; --muted:#9aa8a1; --line:#2a3531;
+  --accent:#86a8ff; --accent-soft:#1c2a47; --money:#f0c46a; --money-soft:#3a2d12;
+  --ok:#5fd39b; --ok-soft:#163327; --bad:#f2867d; --bad-soft:#3d1f1d; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f1412; --surface:#18201d; --ink:#e8eeeb; --muted:#9aa8a1; --line:#2a3531;
+  --accent:#86a8ff; --accent-soft:#1c2a47; --money:#f0c46a; --money-soft:#3a2d12;
+  --ok:#5fd39b; --ok-soft:#163327; --bad:#f2867d; --bad-soft:#3d1f1d; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
+.app{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:1.9rem;font-weight:800;line-height:1}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+.sub{color:var(--muted);font-size:.9rem}
+.num{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);padding:10px 14px;font-weight:700;min-height:46px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button.ghost{background:transparent;border-color:transparent;color:var(--accent);padding-inline:8px;min-height:40px}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:46px}
+textarea{resize:vertical}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:0}
+label.f > input,label.f > select{text-transform:none;letter-spacing:0;font-weight:400;font-size:1rem;color:var(--ink)}
+
+header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hoje{font-family:var(--f-display);font-weight:700;font-size:1.05rem;color:var(--muted);text-align:right}
+nav.abas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:5px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav.abas button{border:0;min-height:42px;padding-inline:4px;font-family:var(--f-display);font-size:1.05rem;letter-spacing:.02em;color:var(--muted);background:transparent}
+nav.abas button[aria-selected="true"]{background:var(--accent);color:var(--surface)}
+
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fala textarea{font-size:1.15rem;min-height:96px}
+.dica{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--muted)}
+.dica svg{flex:none;margin-top:2px}
+.linha{display:flex;gap:8px;flex-wrap:wrap}
+.linha > *{flex:1 1 140px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:380px){.grid2{grid-template-columns:1fr}}
+.confere{border-color:var(--accent);background:linear-gradient(var(--accent-soft),var(--accent-soft)) top/100% 6px no-repeat,var(--surface)}
+.confere .valor input{font-weight:700;color:var(--money);font-size:1.15rem}
+.aviso{font-size:.85rem;border-radius:10px;padding:8px 10px;background:var(--money-soft);color:var(--money)}
+
+.dia{display:flex;flex-direction:column;gap:2px}
+.diahead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:1.5px solid var(--line)}
+.diahead .tot{font-weight:700;color:var(--money)}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ent:last-child{border-bottom:0}
+.ent .end{overflow-wrap:anywhere}
+.ent .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
+.ent .val{font-weight:700;color:var(--money);text-align:right;white-space:nowrap}
+.ent .acoes{grid-column:1/-1;display:flex;gap:4px;justify-content:flex-end}
+a.mapa{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:10px;font-weight:700;color:var(--accent);text-decoration:none;border:1.5px solid var(--accent-soft);background:var(--accent-soft)}
+.chip{display:inline-flex;align-items:center;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.ex{background:var(--money-soft);color:var(--money)}
+.vazio{color:var(--muted);font-size:.95rem}
+
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.resumo div{background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;min-width:0}
+.resumo .k{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.resumo .v{font-family:var(--f-display);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.resumo .v.money{color:var(--money)}
+pre.msg{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--f-body);font-size:.95rem;background:var(--bg);border:1.5px dashed var(--line);border-radius:10px;padding:12px;max-height:420px;overflow:auto}
+a.wpp{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;border-radius:10px;min-height:48px;padding:10px 14px;background:var(--ok);color:var(--surface)}
+.loja{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:8px;align-items:center}
+/* rotas: escolher entregas e arrastar pela alça */
+.escolha{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.escolha:last-child{border-bottom:0}
+.escolha input{width:24px;height:24px;min-height:0;accent-color:var(--accent)}
+.rota{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.parada{display:grid;grid-template-columns:46px 30px minmax(0,1fr);gap:4px 8px;align-items:center;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px 8px 4px}
+.parada .alca{width:46px;height:46px;min-height:0;padding:0;border:0;background:transparent;color:var(--muted);touch-action:none;cursor:grab;display:grid;place-items:center;border-radius:10px}
+.parada .alca:active{cursor:grabbing}
+.parada .ord{font-family:var(--f-display);font-size:1.4rem;font-weight:800;color:var(--accent);text-align:center;font-variant-numeric:tabular-nums}
+.parada .end{overflow-wrap:anywhere;font-weight:700}
+.parada .meta{grid-column:3;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
+.parada .acoes{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.parada.feita{opacity:.55}
+.parada.feita .end{text-decoration:line-through}
+.parada.arrastando{position:relative;z-index:10;border-color:var(--accent);box-shadow:0 10px 24px rgba(0,0,0,.18);user-select:none}
+.rotas-links{display:flex;flex-direction:column;gap:8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;max-width:calc(100% - 32px);z-index:20}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Caderno de Entregas</h1>
+      <div class="sub">Fale ou digite cada entrega. No acerto, o relatório sai pronto.</div>
+    </div>
+    <div class="hoje" id="hoje"></div>
+  </header>
+
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button role="tab" id="tab-lancar" aria-selected="true" aria-controls="sec-lancar">Lançar</button>
+    <button role="tab" id="tab-rotas" aria-selected="false" aria-controls="sec-rotas">Rotas</button>
+    <button role="tab" id="tab-relatorio" aria-selected="false" aria-controls="sec-relatorio">Relatório</button>
+    <button role="tab" id="tab-lojas" aria-selected="false" aria-controls="sec-lojas">Lojas</button>
+  </nav>
+
+  <!-- ============ LANÇAR ============ -->
+  <section id="sec-lancar" role="tabpanel" aria-labelledby="tab-lancar" class="app" style="gap:16px">
+    <form class="card fala" id="formFala" autocomplete="off">
+      <h2>Nova entrega</h2>
+      <textarea id="fala" rows="3" placeholder="Ex.: Rua 20, número 300, Centro, entrega de 7 reais para a Visual Calçados"></textarea>
+      <div class="dica">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span>Toque no campo e use o <strong>microfone do teclado</strong> para falar. Diga o endereço, o valor e a loja, em qualquer ordem. Sem valor, vale o valor da loja.</span>
+      </div>
+      <div class="linha">
+        <button type="button" id="btnVoz" hidden>Falar agora</button>
+        <button type="submit" class="primary">Conferir</button>
+      </div>
+    </form>
+
+    <form class="card confere" id="formConfere" hidden autocomplete="off">
+      <h2>Confira antes de salvar</h2>
+      <label class="f" for="cEnd">Endereço<input id="cEnd" type="text" required></label>
+      <a class="mapa" id="cMapa" href="#" target="_blank" rel="noopener" style="align-self:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Ver no mapa</a>
+      <div class="grid2">
+        <label class="f" for="cLoja">Loja<select id="cLoja"></select></label>
+        <label class="f valor" for="cValor">Valor (R$)<input id="cValor" type="text" inputmode="decimal" required></label>
+      </div>
+      <div class="grid2">
+        <label class="f" for="cData">Dia<input id="cData" type="date" required></label>
+        <label class="f" for="cQtd">Quantidade<input id="cQtd" type="number" min="1" max="20" value="1" inputmode="numeric"></label>
+      </div>
+      <label class="f" for="cNovaLoja" id="lNovaLoja" hidden>Nome da loja nova<input id="cNovaLoja" type="text"></label>
+      <div class="aviso" id="cAviso" hidden></div>
+      <div class="linha">
+        <button type="button" id="btnCancelar">Cancelar</button>
+        <button type="submit" class="primary">Salvar entrega</button>
+      </div>
+    </form>
+
+    <div class="card" id="listaCard">
+      <div class="diahead" style="border:0;padding:0">
+        <h2>Últimas entregas</h2>
+        <select id="filtroLoja" aria-label="Filtrar por loja" style="width:auto;min-height:40px"></select>
+      </div>
+      <div id="lista"></div>
+      <button type="button" class="ghost" id="btnMais" hidden>Mostrar dias anteriores</button>
+    </div>
+  </section>
+
+  <!-- ============ ROTAS ============ -->
+  <section id="sec-rotas" role="tabpanel" aria-labelledby="tab-rotas" class="app" style="gap:16px" hidden>
+    <div class="card">
+      <h2>Escolher entregas</h2>
+      <div class="grid2">
+        <label class="f" for="rtDia">Dia<input id="rtDia" type="date"></label>
+        <label class="f" for="rtLoja">Loja<select id="rtLoja"></select></label>
+      </div>
+      <div class="linha">
+        <button type="button" id="rtTodas">Marcar todas do dia</button>
+      </div>
+      <div id="rtEscolha"></div>
+    </div>
+    <div class="card">
+      <div class="diahead" style="border:0;padding:0"><h2>Ordem da rota</h2><span class="sub" id="rtConta"></span></div>
+      <p class="sub" style="margin:0">Segure a alça <strong>☰</strong> e arraste para mudar a ordem.</p>
+      <ol class="rota" id="rota"></ol>
+      <div class="rotas-links" id="rtLinks"></div>
+      <div class="linha">
+        <button type="button" id="rtInverter">Inverter ordem</button>
+        <button type="button" id="rtLimpar" class="danger">Limpar rota</button>
+      </div>
+      <p class="sub" style="margin:0">O Maps sai do lugar onde você está e segue as paradas nesta ordem. As marcadas como feitas ficam de fora. Cada link leva até 10 paradas.</p>
+    </div>
+  </section>
+
+  <!-- ============ RELATÓRIO ============ -->
+  <section id="sec-relatorio" role="tabpanel" aria-labelledby="tab-relatorio" class="app" style="gap:16px" hidden>
+    <div class="card">
+      <h2>Relatório do acerto</h2>
+      <label class="f" for="rLoja">Loja<select id="rLoja"></select></label>
+      <label class="f" for="rPeriodo">Período<select id="rPeriodo"></select></label>
+      <div class="grid2">
+        <label class="f" for="rDe">De<input id="rDe" type="date"></label>
+        <label class="f" for="rAte">Até<input id="rAte" type="date"></label>
+      </div>
+    </div>
+    <div class="resumo" id="rResumo"></div>
+    <div class="card">
+      <div class="diahead" style="border:0;padding:0"><h2>Mensagem</h2><span class="sub">o mesmo modelo de sempre</span></div>
+      <pre class="msg" id="rMsg"></pre>
+      <a class="wpp" id="rWpp" href="#" target="_blank" rel="noopener">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5Z"/></svg>
+        Mandar no WhatsApp
+      </a>
+      <div class="linha">
+        <button type="button" id="rCopiar">Copiar mensagem</button>
+        <button type="button" id="rAcertar">Marcar como acertado</button>
+      </div>
+      <p class="sub" style="margin:0">"Mandar no WhatsApp" abre o WhatsApp com a mensagem pronta. É só escolher o grupo da loja e enviar. Se não abrir, use "Copiar mensagem" e cole no grupo.</p>
+    </div>
+  </section>
+
+  <!-- ============ LOJAS ============ -->
+  <section id="sec-lojas" role="tabpanel" aria-labelledby="tab-lojas" class="app" style="gap:16px" hidden>
+    <div class="card">
+      <h2>Lojas e valor da entrega</h2>
+      <p class="sub" style="margin:0">O valor é o padrão de cada loja. Uma entrega mais longe pode ter outro valor: é só falar o valor ou mudar na hora de conferir.</p>
+      <div id="lojas" class="app" style="gap:8px"></div>
+      <label class="f" for="cidade">Cidade (vai junto na busca do mapa)<input id="cidade" type="text" placeholder="Ituiutaba - MG"></label>
+      <form class="loja" id="formLoja" autocomplete="off">
+        <input id="novaLoja" type="text" placeholder="Nome da loja" aria-label="Nome da loja nova">
+        <input id="novaLojaValor" type="text" inputmode="decimal" placeholder="7,00" aria-label="Valor padrão">
+        <button type="submit">Incluir</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Cópia de segurança</h2>
+      <p class="sub" style="margin:0">As entregas ficam guardadas só neste celular, neste navegador. Se limpar os dados do navegador ou trocar de celular, elas somem. De vez em quando, copie a cópia de segurança e guarde (mande para você mesmo no WhatsApp, por exemplo).</p>
+      <div class="linha">
+        <button type="button" id="bkCopiar">Copiar cópia de segurança</button>
+      </div>
+      <label class="f" for="bkTexto">Restaurar: cole aqui a cópia de segurança<textarea id="bkTexto" rows="3"></textarea></label>
+      <button type="button" id="bkRestaurar">Restaurar</button>
+      <p class="sub" id="armazenamento" style="margin:0"></p>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// ===================== estado (guardado no navegador do celular) =====================
+const CHAVE = 'caderno-entregas-v1';
+const $ = id => document.getElementById(id);
+const p2 = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const dBR = s => `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}`;
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const SEMANA = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const sem = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// "R$ 1.245,00" com espaço comum (o robô da loja lê esse formato)
+function brl(v) { const [i, c] = v.toFixed(2).split('.'); return 'R$ ' + i.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + c; }
+function numBR(s) { const v = parseFloat(String(s).replace(/R\$|\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(v) && v >= 0 ? v : null; }
+
+let armazenamentoOk = true;
+function carregar() {
+  try { const s = JSON.parse(localStorage.getItem(CHAVE)); if (s && Array.isArray(s.entregas)) return s; }
+  catch (e) { armazenamentoOk = false; }
+  return null;
+}
+const st = carregar() || { lojas: [{ nome: 'Visual Calçados', valor: 7 }], entregas: [], ultimaLoja: 'Visual Calçados' };
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(st)); armazenamentoOk = true; } catch (e) { armazenamentoOk = false; } mostrarArmazenamento(); }
+if (st.cidade == null) st.cidade = 'Ituiutaba - MG';
+if (!st.rota) st.rota = { ids: [], feitas: [] };   // paradas em ordem (ids de entregas) e as já feitas
+const ICONE_MAPA = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+// link do Google Maps com o endereço + cidade (abre o app do Maps no celular)
+const linkMapa = end => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(end + (st.cidade ? ', ' + st.cidade : ''));
+const lojaPorNome = n => st.lojas.find(l => sem(l.nome) === sem(n));
+const valorDaLoja = n => (lojaPorNome(n) || {}).valor ?? 7;
+
+// ===================== entender o que ele falou =====================
+const NUMEROS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12,
+  treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50 };
+const LIGA = '(?:\\b(?:para|pra|pro|da|do|na|no|em|de)\\s+(?:a\\s+|o\\s+)?)?(?:\\bloja\\s+)?';
+
+function interpretar(fala) {
+  // texto "sem acento" com o MESMO tamanho do original, pra achar a posição e recortar do original
+  let orig = ' ' + fala.replace(/\s+/g, ' ').trim() + ' ';
+  const norm = () => [...orig].map(ch => (sem(ch) || ' ')[0]).join('');
+  const recorta = (i, n) => { orig = orig.slice(0, i) + ' ' + orig.slice(i + n); };
+  const r = { valor: null, loja: null, lojaNova: null, data: ymd(new Date()), qtd: 1 };
+
+  // valor: "7 reais", "R$ 10", "10,50 reais", "sete reais", "entrega de 12"
+  let m = norm().match(/(?:\bentrega\s+(?:de|por)\s+|\bvalor\s+(?:de\s+)?|\bpor\s+)?(?:r\$\s*(\d{1,3}(?:[.,]\d{1,2})?)|(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:reais|real|contos?|pila)\b)/);
+  if (m) { r.valor = numBR(m[1] || m[2]); recorta(m.index, m[0].length); }
+  else {
+    m = norm().match(new RegExp(`(?:\\bentrega\\s+(?:de|por)\\s+|\\bvalor\\s+(?:de\\s+)?)?\\b(${Object.keys(NUMEROS).join('|')})(?:\\s+e\\s+(${Object.keys(NUMEROS).join('|')}))?\\s+(?:reais|real|contos?)\\b`));
+    // "vinte e cinco reais" = 25; "sete e cinquenta reais" = 7,50 (2º número de 10 pra cima vira centavos)
+    if (m) { const a = NUMEROS[m[1]], b = m[2] ? NUMEROS[m[2]] : 0; r.valor = b >= 10 && b > a ? a + b / 100 : a + b; recorta(m.index, m[0].length); }
+    else {   // "entrega de 7" sem a palavra reais
+      m = norm().match(/\bentrega\s+(?:de|por)\s+(\d{1,3}(?:[.,]\d{1,2})?)\b(?!\s*(?:de|do|da)\b)/);
+      if (m) { r.valor = numBR(m[1]); recorta(m.index, m[0].length); }
+    }
+  }
+
+  // loja: uma das lojas cadastradas (nome inteiro ou a 1ª palavra), com "para a loja", "pra", "da"... na frente
+  const lojas = st.lojas.slice().sort((a, b) => b.nome.length - a.nome.length);
+  for (const l of lojas) {
+    const nomes = [sem(l.nome)];
+    const primeira = sem(l.nome).split(' ')[0];
+    if (primeira.length >= 4 && !['loja', 'casa', 'moda', 'super'].includes(primeira)) nomes.push(primeira);
+    for (const n of nomes) {
+      const re = new RegExp(LIGA + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+      m = norm().match(re);
+      if (m) { r.loja = l.nome; recorta(m.index, m[0].length); break; }
+    }
+    if (r.loja) break;
+  }
+  if (!r.loja) {   // "para a loja Fulano" que ainda não está cadastrada
+    m = norm().match(/\b(?:para|pra|pro)\s+(?:a\s+|o\s+)?loja\s+([a-z0-9 ]{2,30}?)\s*(?=[,.;]|$)/);
+    if (m) {
+      r.lojaNova = orig.substr(m.index + m[0].indexOf(m[1]), m[1].length).trim().replace(/\b\w/g, c => c.toUpperCase());
+      recorta(m.index, m[0].length);
+    }
+  }
+
+  // dia: "ontem" / "hoje"
+  m = norm().match(/\b(ontem|hoje)\b/);
+  if (m) { if (m[1] === 'ontem') { const d = new Date(); d.setDate(d.getDate() - 1); r.data = ymd(d); } recorta(m.index, m[0].length); }
+
+  // quantidade: "duas entregas", "2 entregas" no mesmo endereço
+  m = norm().match(/\b(\d|duas|dois|tres)\s+entregas\b/);
+  if (m) { r.qtd = /^\d$/.test(m[1]) ? +m[1] : NUMEROS[m[1]]; recorta(m.index, m[0].length); }
+
+  // o que sobrou é o endereço
+  let end = orig.replace(/\bn[uú]mero\b/gi, 'nº').replace(/\s+([,.;])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  end = end.replace(/^(?:uma\s+)?entrega\s+(?:na|no|em)\s+/i, '').replace(/^(?:entrega|endere[cç]o)[:,]?\s+/i, '');
+  end = end.replace(/(?:^[\s,.;-]+|[\s,.;-]+$)/g, '').replace(/\s+(?:para|pra|pro|de|da|do|e)$/i, '');
+  r.endereco = end ? end[0].toUpperCase() + end.slice(1) : '';
+  return r;
+}
+
+// ===================== quinzenas e relatório =====================
+function quinzena(d, desloca = 0) {   // {de, ate} da quinzena de d (desloca -1 = a anterior)
+  let y = d.getFullYear(), m = d.getMonth(), h = d.getDate() <= 15 ? 1 : 2;
+  for (let i = 0; i < Math.abs(desloca); i++) { if (h === 1) { h = 2; m--; if (m < 0) { m = 11; y--; } } else h = 1; }
+  const ult = new Date(y, m + 1, 0).getDate();
+  return { de: `${y}-${p2(m + 1)}-${h === 1 ? '01' : '16'}`, ate: `${y}-${p2(m + 1)}-${h === 1 ? '15' : p2(ult)}` };
+}
+function textoPeriodo(de, ate) {
+  const [y1, m1, d1] = de.split('-'), [y2, m2, d2] = ate.split('-');
+  if (y1 === y2 && m1 === m2) return `${d1} a ${d2} de ${MESES[+m2 - 1]} de ${y2}`;
+  return `${dBR(de)} a ${dBR(ate)}`;
+}
+function montarRelatorio(loja, de, ate) {
+  const its = st.entregas.filter(e => sem(e.loja) === sem(loja) && e.data >= de && e.data <= ate);
+  const dias = {};
+  its.forEach(e => {
+    const d = (dias[e.data] = dias[e.data] || { qtd: 0, valor: 0, precos: {} });
+    d.qtd += e.qtd; d.valor += e.qtd * e.valor; d.precos[e.valor] = (d.precos[e.valor] || 0) + e.qtd;
+  });
+  const total = its.reduce((a, e) => a + e.qtd, 0), valor = its.reduce((a, e) => a + e.qtd * e.valor, 0);
+  const h = new Date().getHours();
+  const linhas = Object.keys(dias).sort().map(d => {
+    const x = dias[d];
+    const partes = Object.entries(x.precos).sort((a, b) => b[1] - a[1]).map(([v, q]) => `${q}× ${brl(+v)}`).join(' + ');
+    return `${dBR(d)} — ${x.qtd} entrega(s) (${partes}) = ${brl(x.valor)}`;
+  });
+  // mesmo modelo que ele já manda (o robô da loja confere por este formato)
+  const msg = `${h < 12 ? 'Bom dia!' : h < 18 ? 'Boa tarde!' : 'Boa noite!'}\n\n🛵 Relatório de Entregas — ${loja}\n\n📅 Período: ${textoPeriodo(de, ate)}\n\n` +
+    (linhas.length ? linhas.join('\n') : 'Nenhuma entrega no período.') +
+    `\n\n💵 Total do período: ${total} entregas — ${brl(valor)}`;
+  return { its, total, valor, dias: Object.keys(dias).length, msg };
+}
+
+// ===================== telas =====================
+let diasVisiveis = 7, rascunho = null;
+function opcoesLoja(sel, valorAtual, comTodas) {
+  sel.innerHTML = (comTodas ? '<option value="">Todas as lojas</option>' : '') +
+    st.lojas.map(l => `<option>${esc(l.nome)}</option>`).join('') + (comTodas ? '' : '<option value="__nova">+ Loja nova…</option>');
+  if (valorAtual != null) sel.value = valorAtual;
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function renderLista() {
+  const filtro = $('filtroLoja').value;
+  const its = st.entregas.filter(e => !filtro || sem(e.loja) === sem(filtro));
+  const dias = [...new Set(its.map(e => e.data))].sort().reverse();
+  const mostrar = dias.slice(0, diasVisiveis);
+  $('btnMais').hidden = dias.length <= diasVisiveis;
+  if (!its.length) {
+    $('lista').innerHTML = `<div class="vazio">Nenhuma entrega ainda. Fale a primeira no campo acima.</div>
+      <div class="ent" aria-label="Exemplo" style="opacity:.75">
+        <div class="end">Rua 20, nº 300, Centro <span class="chip ex">exemplo</span></div><div class="val">${brl(7)}</div>
+        <div class="meta"><span class="chip">Visual Calçados</span><span>16/10 · 09:40</span></div>
+      </div>`;
+    return;
+  }
+  $('lista').innerHTML = mostrar.map(d => {
+    const doDia = its.filter(e => e.data === d).sort((a, b) => b.hora.localeCompare(a.hora));
+    const q = doDia.reduce((a, e) => a + e.qtd, 0), v = doDia.reduce((a, e) => a + e.qtd * e.valor, 0);
+    const dt = new Date(d + 'T12:00');
+    return `<div class="dia"><div class="diahead"><h3>${dBR(d).slice(0, 5)} <span class="sub">${SEMANA[dt.getDay()]}</span></h3>
+      <span class="num">${q} entrega(s) · <span class="tot">${brl(v)}</span></span></div>` +
+      doDia.map(e => `<div class="ent">
+        <div class="end">${esc(e.endereco)}</div><div class="val num">${e.qtd > 1 ? e.qtd + '× ' : ''}${brl(e.valor)}</div>
+        <div class="meta"><span class="chip">${esc(e.loja)}</span><span>${e.hora}</span>${e.acertado ? `<span class="chip ok">acertado ${dBR(e.acertado).slice(0, 5)}</span>` : ''}</div>
+        <div class="acoes"><a class="mapa" href="${linkMapa(e.endereco)}" target="_blank" rel="noopener" style="margin-right:auto">${ICONE_MAPA}Mapa</a><button type="button" class="ghost" data-editar="${e.id}">Editar</button><button type="button" class="ghost danger" data-apagar="${e.id}">Apagar</button></div>
+      </div>`).join('') + '</div>';
+  }).join('');
+}
+
+function abrirConferencia(r, id) {
+  rascunho = { id: id || null };
+  $('cEnd').value = r.endereco || ''; $('cMapa').href = linkMapa($('cEnd').value);
+  const loja = r.loja || (r.lojaNova ? '__nova' : (lojaPorNome(st.ultimaLoja) ? st.ultimaLoja : st.lojas[0].nome));
+  opcoesLoja($('cLoja'), loja);
+  $('lNovaLoja').hidden = loja !== '__nova';
+  $('cNovaLoja').value = r.lojaNova || '';
+  const valor = r.valor ?? valorDaLoja(r.loja || st.ultimaLoja);
+  $('cValor').value = valor.toFixed(2).replace('.', ',');
+  $('cData').value = r.data; $('cQtd').value = r.qtd || 1;
+  const avisos = [];
+  if (!r.endereco) avisos.push('Não entendi o endereço. Escreva no campo acima.');
+  if (!r.loja && !r.lojaNova && !id) avisos.push(`Loja não falada: ficou ${esc(loja === '__nova' ? 'uma loja nova' : loja)}.`);
+  if (r.valor == null && !id) avisos.push('Valor não falado: ficou o valor da loja.');
+  $('cAviso').hidden = !avisos.length; $('cAviso').innerHTML = avisos.join('<br>');
+  $('formConfere').hidden = false;
+  $('formConfere').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+function renderRelatorio() {
+  const loja = $('rLoja').value; if (!loja) return;
+  const r = montarRelatorio(loja, $('rDe').value, $('rAte').value);
+  $('rResumo').innerHTML = `<div><span class="k">Entregas</span><span class="v">${r.total}</span></div>
+    <div><span class="k">Dias</span><span class="v">${r.dias}</span></div>
+    <div><span class="k">A receber</span><span class="v money">${brl(r.valor)}</span></div>`;
+  $('rMsg').textContent = r.msg;
+  $('rWpp').href = 'https://wa.me/?text=' + encodeURIComponent(r.msg);
+  const pend = r.its.filter(e => !e.acertado).length;
+  $('rAcertar').disabled = !pend;
+  $('rAcertar').textContent = r.its.length && !pend ? 'Período já acertado' : `Marcar como acertado${pend ? ` (${pend})` : ''}`;
+}
+function preencherPeriodos() {
+  const hoje = new Date(), atual = quinzena(hoje), ant = quinzena(hoje, -1);
+  const mes = { de: `${hoje.getFullYear()}-${p2(hoje.getMonth() + 1)}-01`, ate: ymd(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)) };
+  const ops = [['ant', 'Quinzena anterior · ' + textoPeriodo(ant.de, ant.ate), ant], ['atual', 'Quinzena atual · ' + textoPeriodo(atual.de, atual.ate), atual],
+    ['mes', 'Mês atual · ' + MESES[hoje.getMonth()], mes], ['livre', 'Escolher as datas', null]];
+  $('rPeriodo').innerHTML = ops.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+  $('rPeriodo')._ops = Object.fromEntries(ops.map(([v, , r]) => [v, r]));
+  // logo depois do fim de uma quinzena (dias 1-3 e 16-18) o acerto é da anterior
+  const d = hoje.getDate(); const padrao = (d <= 3 || (d >= 16 && d <= 18)) ? 'ant' : 'atual';
+  $('rPeriodo').value = padrao; aplicarPeriodo();
+}
+function aplicarPeriodo() { const r = $('rPeriodo')._ops[$('rPeriodo').value]; if (r) { $('rDe').value = r.de; $('rAte').value = r.ate; } renderRelatorio(); }
+
+function renderLojas() {
+  $('lojas').innerHTML = st.lojas.map((l, i) => `<div class="loja">
+    <input type="text" value="${esc(l.nome)}" data-nome="${i}" aria-label="Nome da loja">
+    <input type="text" inputmode="decimal" value="${l.valor.toFixed(2).replace('.', ',')}" data-valor="${i}" aria-label="Valor padrão de ${esc(l.nome)}">
+    <button type="button" class="ghost danger" data-tirar="${i}" ${st.lojas.length < 2 ? 'disabled' : ''}>Tirar</button></div>`).join('');
+}
+function mostrarArmazenamento() {
+  $('armazenamento').textContent = armazenamentoOk
+    ? `${st.entregas.length} entrega(s) guardada(s) neste celular.`
+    : 'Este navegador não está guardando os dados (aba anônima?). Abra o link numa aba normal.';
+}
+function renderTudo() {
+  $('hoje').innerHTML = (() => { const d = new Date(); return `${SEMANA[d.getDay()]}<br>${p2(d.getDate())}/${p2(d.getMonth() + 1)}`; })();
+  const f = $('filtroLoja').value; opcoesLoja($('filtroLoja'), f, true);
+  const rl = $('rLoja').value; $('rLoja').innerHTML = st.lojas.map(l => `<option>${esc(l.nome)}</option>`).join('');
+  $('rLoja').value = lojaPorNome(rl) ? rl : (lojaPorNome(st.ultimaLoja) ? st.ultimaLoja : st.lojas[0].nome);
+  if (document.activeElement !== $('cidade')) $('cidade').value = st.cidade;
+  renderLista(); renderRotas(); renderRelatorio(); renderLojas(); mostrarArmazenamento();
+}
+
+// ===================== rotas =====================
+const ICONE_ALCA = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const entregaPorId = id => st.entregas.find(e => e.id === id);
+function paradas() { return st.rota.ids.map(entregaPorId).filter(Boolean); }
+
+function renderRotas() {
+  if (!$('rtDia').value) $('rtDia').value = ymd(new Date());
+  const lojaSel = $('rtLoja').value;
+  $('rtLoja').innerHTML = '<option value="">Todas as lojas</option>' + st.lojas.map(l => `<option>${esc(l.nome)}</option>`).join('');
+  $('rtLoja').value = lojaSel;
+  const doDia = st.entregas.filter(e => e.data === $('rtDia').value && (!$('rtLoja').value || sem(e.loja) === sem($('rtLoja').value)))
+    .sort((a, b) => a.hora.localeCompare(b.hora));
+  const naRota = new Set(st.rota.ids);
+  $('rtTodas').disabled = !doDia.length || doDia.every(e => naRota.has(e.id));
+  $('rtEscolha').innerHTML = doDia.length ? doDia.map(e => `<label class="escolha" for="rt-${e.id}">
+      <input type="checkbox" id="rt-${e.id}" data-escolher="${e.id}" ${naRota.has(e.id) ? 'checked' : ''}>
+      <span class="end">${esc(e.endereco)}<br><span class="sub">${esc(e.loja)} · ${e.hora}</span></span>
+      <span class="val num" style="color:var(--money);font-weight:700">${brl(e.valor * e.qtd)}</span></label>`).join('')
+    : '<div class="vazio">Nenhuma entrega lançada neste dia. Lance na aba Lançar e volte aqui.</div>';
+
+  const ps = paradas(), feitas = new Set(st.rota.feitas);
+  $('rtConta').textContent = ps.length ? `${ps.filter(e => !feitas.has(e.id)).length} de ${ps.length} a fazer` : '';
+  $('rota').innerHTML = ps.length ? ps.map((e, i) => `<li class="parada${feitas.has(e.id) ? ' feita' : ''}" data-id="${e.id}">
+      <button type="button" class="alca" aria-label="Arrastar ${esc(e.endereco)}. Setas para mudar a ordem">${ICONE_ALCA}</button>
+      <span class="ord">${i + 1}</span>
+      <span class="end">${esc(e.endereco)}</span>
+      <span class="meta"><span class="chip">${esc(e.loja)}</span><span>${dBR(e.data).slice(0, 5)} · ${e.hora}</span></span>
+      <span class="acoes"><a class="mapa" href="${linkMapa(e.endereco)}" target="_blank" rel="noopener">${ICONE_MAPA}Mapa</a>
+        <button type="button" class="ghost" data-feita="${e.id}">${feitas.has(e.id) ? 'Desfazer' : 'Feita'}</button>
+        <button type="button" class="ghost danger" data-tirarrota="${e.id}">Tirar</button></span>
+    </li>`).join('') : '<li class="vazio">Marque as entregas acima para montar a rota.</li>';
+
+  // links do Google Maps em ordem, partindo da localização atual; o Maps aceita até 10 paradas por link
+  const fazer = ps.filter(e => !feitas.has(e.id)).map(e => e.endereco + (st.cidade ? ', ' + st.cidade : ''));
+  const trechos = [];
+  for (let i = 0; i < fazer.length; i += 10) trechos.push(fazer.slice(i, i + 10));
+  $('rtLinks').innerHTML = trechos.map((t, n) => {
+    const url = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(t[t.length - 1]) +
+      (t.length > 1 ? '&waypoints=' + encodeURIComponent(t.slice(0, -1).join('|')) : '');
+    const ini = n * 10 + 1;
+    return `<a class="wpp" style="background:var(--accent)" href="${url}" target="_blank" rel="noopener">${ICONE_MAPA}` +
+      (trechos.length > 1 ? `Abrir rota no Maps · paradas ${ini} a ${ini + t.length - 1}` : 'Abrir rota no Maps') + '</a>';
+  }).join('') + (trechos.length > 1 ? '<p class="sub" style="margin:0">Quando terminar uma parte, marque as paradas como feitas e abra a próxima.</p>' : '');
+}
+
+function moverParada(id, delta) {
+  const ids = st.rota.ids.filter(x => entregaPorId(x)), i = ids.indexOf(id), j = i + delta;
+  if (i < 0 || j < 0 || j >= ids.length) return;
+  [ids[i], ids[j]] = [ids[j], ids[i]]; st.rota.ids = ids; salvar(); renderRotas();
+  const alca = document.querySelector(`.parada[data-id="${id}"] .alca`); if (alca) alca.focus();
+}
+
+// segurar a alça e arrastar (dedo ou mouse): o item acompanha o dedo e troca de lugar ao passar do meio do vizinho
+(() => {
+  const lista = $('rota');
+  let arr = null;
+  lista.addEventListener('pointerdown', e => {
+    const alca = e.target.closest('.alca'); if (!alca) return;
+    e.preventDefault();
+    const item = alca.closest('.parada');
+    alca.setPointerCapture(e.pointerId);
+    arr = { item, alca, y0: e.clientY, topo0: item.offsetTop };
+    item.classList.add('arrastando');
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+  });
+  lista.addEventListener('pointermove', e => {
+    if (!arr) return;
+    const { item } = arr;
+    // rola a página quando o dedo chega perto da borda
+    if (e.clientY < 70) window.scrollBy(0, -12); else if (e.clientY > innerHeight - 70) window.scrollBy(0, 12);
+    const ant = item.previousElementSibling, prox = item.nextElementSibling;
+    const meio = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+    if (ant && ant.classList.contains('parada') && e.clientY < meio(ant)) lista.insertBefore(item, ant);
+    else if (prox && prox.classList.contains('parada') && e.clientY > meio(prox)) lista.insertBefore(prox, item);
+    // desloca o item pra ficar sob o dedo, descontando o quanto ele já andou na lista
+    arr.y0 += item.offsetTop - arr.topo0; arr.topo0 = item.offsetTop;
+    item.style.transform = `translateY(${e.clientY - arr.y0}px)`;
+  });
+  const soltar = () => {
+    if (!arr) return;
+    arr.item.classList.remove('arrastando'); arr.item.style.transform = '';
+    st.rota.ids = [...lista.querySelectorAll('.parada')].map(li => li.dataset.id);
+    arr = null; salvar(); renderRotas();
+  };
+  lista.addEventListener('pointerup', soltar);
+  lista.addEventListener('pointercancel', soltar);
+  lista.addEventListener('keydown', e => {
+    const alca = e.target.closest('.alca'); if (!alca) return;
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); moverParada(alca.closest('.parada').dataset.id, e.key === 'ArrowUp' ? -1 : 1); }
+  });
+})();
+
+// ===================== ações =====================
+document.querySelectorAll('nav.abas button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav.abas button').forEach(x => x.setAttribute('aria-selected', x === b));
+  ['lancar', 'rotas', 'relatorio', 'lojas'].forEach(n => { $('sec-' + n).hidden = b.id !== 'tab-' + n; });
+  if (b.id === 'tab-relatorio') renderRelatorio();
+  if (b.id === 'tab-rotas') renderRotas();
+}));
+
+$('formFala').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('fala').value.trim(); if (!t) { $('fala').focus(); return; }
+  abrirConferencia(interpretar(t));
+});
+$('cLoja').addEventListener('change', () => {
+  $('lNovaLoja').hidden = $('cLoja').value !== '__nova';
+  if ($('cLoja').value !== '__nova') $('cValor').value = valorDaLoja($('cLoja').value).toFixed(2).replace('.', ',');
+});
+$('cEnd').addEventListener('input', () => { $('cMapa').href = linkMapa($('cEnd').value); });
+$('cidade').addEventListener('change', () => { st.cidade = $('cidade').value.trim(); salvar(); renderTudo(); });
+$('btnCancelar').addEventListener('click', () => { $('formConfere').hidden = true; rascunho = null; });
+$('formConfere').addEventListener('submit', e => {
+  e.preventDefault();
+  let loja = $('cLoja').value;
+  const valor = numBR($('cValor').value);
+  if (valor === null) { toast('Valor inválido. Use, por exemplo, 7,00'); $('cValor').focus(); return; }
+  if (loja === '__nova') {
+    loja = $('cNovaLoja').value.trim();
+    if (!loja) { toast('Escreva o nome da loja nova'); $('cNovaLoja').focus(); return; }
+    if (!lojaPorNome(loja)) st.lojas.push({ nome: loja, valor });
+    else loja = lojaPorNome(loja).nome;
+  }
+  const qtd = Math.max(1, Math.min(20, parseInt($('cQtd').value, 10) || 1));
+  const agora = new Date();
+  if (rascunho && rascunho.id) {
+    const ent = st.entregas.find(x => x.id === rascunho.id);
+    Object.assign(ent, { endereco: $('cEnd').value.trim(), loja, valor, data: $('cData').value, qtd });
+    toast('Entrega alterada');
+  } else {
+    st.entregas.push({ id: 'e' + agora.getTime().toString(36) + Math.random().toString(36).slice(2, 5), data: $('cData').value,
+      hora: `${p2(agora.getHours())}:${p2(agora.getMinutes())}`, loja, endereco: $('cEnd').value.trim(), valor, qtd, acertado: null });
+    toast(`Salvo: ${loja} · ${brl(valor * qtd)}`);
+  }
+  st.ultimaLoja = loja;
+  salvar(); $('formConfere').hidden = true; rascunho = null; $('fala').value = '';
+  renderTudo();
+});
+$('lista').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.editar) {
+    const x = st.entregas.find(y => y.id === b.dataset.editar);
+    abrirConferencia({ endereco: x.endereco, loja: x.loja, valor: x.valor, data: x.data, qtd: x.qtd }, x.id);
+  }
+  if (b.dataset.apagar) {
+    if (b.dataset.certeza !== '1') { b.dataset.certeza = '1'; b.textContent = 'Toque de novo para apagar'; setTimeout(() => { if (b.isConnected) { b.dataset.certeza = ''; b.textContent = 'Apagar'; } }, 4000); return; }
+    st.entregas = st.entregas.filter(y => y.id !== b.dataset.apagar); salvar(); renderTudo(); toast('Entrega apagada');
+  }
+});
+$('filtroLoja').addEventListener('change', renderLista);
+// rotas
+$('rtDia').addEventListener('change', renderRotas);
+$('rtLoja').addEventListener('change', renderRotas);
+$('rtEscolha').addEventListener('change', e => {
+  const id = e.target.dataset.escolher; if (!id) return;
+  if (e.target.checked) { if (!st.rota.ids.includes(id)) st.rota.ids.push(id); }
+  else st.rota.ids = st.rota.ids.filter(x => x !== id);
+  salvar(); renderRotas();
+});
+$('rtTodas').addEventListener('click', () => {
+  $('rtEscolha').querySelectorAll('input[data-escolher]').forEach(c => { if (!st.rota.ids.includes(c.dataset.escolher)) st.rota.ids.push(c.dataset.escolher); });
+  salvar(); renderRotas();
+});
+$('rota').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.classList.contains('alca')) return;
+  if (b.dataset.feita) {
+    const id = b.dataset.feita;
+    st.rota.feitas = st.rota.feitas.includes(id) ? st.rota.feitas.filter(x => x !== id) : [...st.rota.feitas, id];
+  }
+  if (b.dataset.tirarrota) st.rota.ids = st.rota.ids.filter(x => x !== b.dataset.tirarrota);
+  salvar(); renderRotas();
+});
+$('rtInverter').addEventListener('click', () => { st.rota.ids = paradas().map(e => e.id).reverse(); salvar(); renderRotas(); });
+$('rtLimpar').addEventListener('click', () => {
+  const b = $('rtLimpar');
+  if (b.dataset.certeza !== '1') { b.dataset.certeza = '1'; b.textContent = 'Toque de novo para limpar'; setTimeout(() => { b.dataset.certeza = ''; b.textContent = 'Limpar rota'; }, 4000); return; }
+  b.dataset.certeza = ''; b.textContent = 'Limpar rota';
+  st.rota = { ids: [], feitas: [] }; salvar(); renderRotas(); toast('Rota limpa (as entregas continuam lançadas)');
+});
+$('btnMais').addEventListener('click', () => { diasVisiveis += 14; renderLista(); });
+
+['rLoja', 'rDe', 'rAte'].forEach(id => $(id).addEventListener('change', () => { if (id !== 'rLoja') $('rPeriodo').value = 'livre'; renderRelatorio(); }));
+$('rPeriodo').addEventListener('change', aplicarPeriodo);
+function copiar(texto, ok) {
+  try { navigator.clipboard.writeText(texto).then(() => toast(ok), () => toast('Não deu para copiar. Segure o dedo no texto e copie.')); }
+  catch (e) { toast('Não deu para copiar. Segure o dedo no texto e copie.'); }
+}
+$('rCopiar').addEventListener('click', () => copiar($('rMsg').textContent, 'Mensagem copiada. Cole no grupo da loja.'));
+$('rAcertar').addEventListener('click', () => {
+  const b = $('rAcertar');
+  if (b.dataset.certeza !== '1') { b.dataset.certeza = '1'; b.textContent = 'Toque de novo para confirmar'; setTimeout(() => { b.dataset.certeza = ''; renderRelatorio(); }, 4000); return; }
+  b.dataset.certeza = '';
+  const r = montarRelatorio($('rLoja').value, $('rDe').value, $('rAte').value), hoje = ymd(new Date());
+  r.its.forEach(e => { if (!e.acertado) e.acertado = hoje; });
+  salvar(); renderTudo(); toast('Período marcado como acertado');
+});
+
+$('lojas').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.nome != null) {
+    const l = st.lojas[+t.dataset.nome], novo = t.value.trim();
+    if (novo && !st.lojas.some((x, i) => i !== +t.dataset.nome && sem(x.nome) === sem(novo))) {
+      st.entregas.forEach(x => { if (sem(x.loja) === sem(l.nome)) x.loja = novo; });
+      if (sem(st.ultimaLoja) === sem(l.nome)) st.ultimaLoja = novo;
+      l.nome = novo;
+    }
+  }
+  if (t.dataset.valor != null) { const v = numBR(t.value); if (v !== null) st.lojas[+t.dataset.valor].valor = v; }
+  salvar(); renderTudo();
+});
+$('lojas').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tirar]'); if (!b) return;
+  if (b.dataset.certeza !== '1') { b.dataset.certeza = '1'; b.textContent = 'Confirmar'; setTimeout(() => { if (b.isConnected) { b.dataset.certeza = ''; b.textContent = 'Tirar'; } }, 4000); return; }
+  st.lojas.splice(+b.dataset.tirar, 1); salvar(); renderTudo(); toast('Loja tirada (as entregas dela continuam guardadas)');
+});
+$('formLoja').addEventListener('submit', e => {
+  e.preventDefault();
+  const nome = $('novaLoja').value.trim(), v = numBR($('novaLojaValor').value) ?? 7;
+  if (!nome) { $('novaLoja').focus(); return; }
+  if (lojaPorNome(nome)) { toast('Essa loja já está na lista'); return; }
+  st.lojas.push({ nome, valor: v }); $('novaLoja').value = ''; $('novaLojaValor').value = '';
+  salvar(); renderTudo(); toast('Loja incluída');
+});
+$('bkCopiar').addEventListener('click', () => copiar('CADERNO-ENTREGAS ' + JSON.stringify(st), 'Cópia de segurança copiada. Guarde no WhatsApp.'));
+$('bkRestaurar').addEventListener('click', () => {
+  try {
+    const dados = JSON.parse($('bkTexto').value.trim().replace(/^CADERNO-ENTREGAS\s*/, ''));
+    if (!Array.isArray(dados.entregas) || !Array.isArray(dados.lojas)) throw new Error();
+    const ids = new Set(st.entregas.map(e => e.id)); let novas = 0;
+    dados.entregas.forEach(e => { if (!ids.has(e.id)) { st.entregas.push(e); novas++; } });
+    dados.lojas.forEach(l => { if (!lojaPorNome(l.nome)) st.lojas.push(l); });
+    salvar(); renderTudo(); $('bkTexto').value = ''; toast(`${novas} entrega(s) recuperada(s)`);
+  } catch (e) { toast('Esse texto não é uma cópia de segurança do caderno.'); }
+});
+
+// reconhecimento de voz da própria página, quando o navegador deixar (fora daqui, o microfone do teclado resolve)
+(() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+  const b = $('btnVoz'); b.hidden = false;
+  b.addEventListener('click', () => {
+    try {
+      const rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = false;
+      b.textContent = 'Ouvindo…'; b.disabled = true;
+      rec.onresult = ev => { $('fala').value = ($('fala').value + ' ' + ev.results[0][0].transcript).trim(); abrirConferencia(interpretar($('fala').value)); };
+      rec.onerror = () => { b.hidden = true; toast('Use o microfone do teclado para falar.'); };
+      rec.onend = () => { b.textContent = 'Falar agora'; b.disabled = false; };
+      rec.start();
+    } catch (e) { b.hidden = true; }
+  });
+})();
+
+let tt; function toast(m, ms = 2600) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, ms); }
+preencherPeriodos();
+renderTudo();
+</script>
+
+</body></html>

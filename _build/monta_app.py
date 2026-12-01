@@ -123,5 +123,43 @@ rep("preencherPeriodos();\nrenderTudo();\n</script>",
     "preencherPeriodos();\nlerRetornoGoogle();\nrenderTudo();\niniciarDrive();\n"
     "if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});\n</script>")
 
+# ---------- tutorial de boas-vindas (01/12/2026) ----------
+rep(".toast{position:fixed;", """.tutorial{position:fixed;inset:0;z-index:50;background:rgba(10,16,13,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.tutorial[hidden]{display:none}
+.tut-cartao{width:100%;max-width:440px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:20px;padding:28px 22px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.35);touch-action:pan-y}
+.tut-cartao.entra{animation:tutEntra .25s ease-out}
+@keyframes tutEntra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tut-ico{font-size:3rem;line-height:1;text-align:center}
+.tut-cartao h2{font-size:1.7rem;text-align:center}
+.tut-txt{margin:0;font-size:1.05rem;line-height:1.5}
+.tut-ex{display:block;margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--accent-soft);color:var(--ink);font-style:italic}
+.tut-aviso{display:block;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--money-soft);color:var(--ink);border:1.5px solid var(--money)}
+.tut-pontos{display:flex;justify-content:center;gap:8px;padding:4px 0}
+.tut-pontos span{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.tut-pontos span.on{background:var(--accent);width:24px;border-radius:5px}
+.tut-botoes{display:flex;gap:10px;align-items:center}
+.tut-botoes .primary{flex:1}
+@media (prefers-reduced-motion:reduce){.tut-cartao.entra{animation:none}}
+.toast{position:fixed;""")
+rep('<div class="toast" id="toast" hidden></div>', """<div class="tutorial" id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tutTit" hidden>
+  <div class="tut-cartao" id="tutCartao">
+    <div class="tut-ico" id="tutIco" aria-hidden="true"></div>
+    <h2 id="tutTit"></h2>
+    <p class="tut-txt" id="tutTxt"></p>
+    <div class="tut-pontos" id="tutPontos" role="img"></div>
+    <div class="tut-botoes">
+      <button type="button" class="ghost" id="tutVoltar">Voltar</button>
+      <button type="button" class="primary" id="tutProx">Próximo</button>
+    </div>
+    <button type="button" class="ghost" id="tutPular">Pular</button>
+    <button type="button" class="ghost" id="tutDepois" hidden>Agora não</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>""")
+rep('      <details class="manual">', '      <button type="button" class="ghost" id="verTutorial">Ver o tutorial de novo</button>\n      <details class="manual">')
+TUTORIAL_JS = (RAIZ / "_build" / "tutorial.js").read_text(encoding="utf-8")
+rep("let tt; function toast(", TUTORIAL_JS + "\nlet tt; function toast(")
+rep("iniciarDrive();\n", "iniciarDrive();\niniciarTutorial();\n")
+
 (RAIZ / "index.html").write_text(s, encoding="utf-8")
 print("index.html:", len(s), "bytes")

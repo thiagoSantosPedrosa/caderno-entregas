@@ -876,9 +876,10 @@ async function enviarDrive() {
         { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + b }, body: multipart })).json();
       dv.arquivoId = r.id;
     }
-    Object.assign(dv, { pendente: false, ultimo: Date.now(), erro: null });
+    Object.assign(dv, { pendente: false, ultimo: Date.now(), erro: null, detalhe: null });
   } catch (e) {
     dv.erro = e.message === '401' ? 'expirou' : (navigator.onLine ? 'falhou' : 'offline');
+    dv.detalhe = String(e && e.message || e).slice(0, 200);  // motivo do erro, mostrado na aba Lojas
   }
   enviando = false; salvarDv();
 }
@@ -904,7 +905,7 @@ function renderDrive() {
   else if (enviando) { cls = 'espera'; txt = 'Salvando no Drive…'; titulo = 'Salvando…'; }
   else if (dv.pendente && !tokenOk()) { cls = 'espera'; txt = 'Drive: toque para salvar'; titulo = 'Falta salvar no Drive'; detalhe = 'O acesso ao Drive vence de hora em hora. Toque em "Salvar no Drive agora" (abre o Google e volta sozinho).'; }
   else if (dv.pendente && !navigator.onLine) { cls = 'espera'; txt = 'Drive: espera internet'; titulo = 'Esperando internet'; detalhe = 'Salva no Drive sozinho quando o sinal voltar.'; }
-  else if (dv.pendente && dv.erro === 'falhou') { cls = 'mal'; txt = 'Drive: não salvou'; titulo = 'Não conseguiu salvar'; detalhe = 'Toque em "Salvar no Drive agora" para tentar de novo.'; }
+  else if (dv.pendente && dv.erro === 'falhou') { cls = 'mal'; txt = 'Drive: não salvou'; titulo = 'Não conseguiu salvar'; detalhe = 'Toque em "Salvar no Drive agora" para tentar de novo.' + (dv.detalhe ? ' Motivo: ' + dv.detalhe : ''); }
   else if (dv.ultimo) { cls = 'ok'; txt = 'Drive: salvo ' + horaCurta(dv.ultimo); titulo = 'Tudo salvo no Drive'; detalhe = 'Última cópia ' + horaCurta(dv.ultimo) + '.'; }
   else { cls = 'espera'; txt = 'Drive conectado'; titulo = 'Conectado'; detalhe = 'A primeira cópia vai na próxima entrega salva.'; }
   $('nuvem').className = 'nuvem ' + cls; $('nuvemTxt').textContent = txt;

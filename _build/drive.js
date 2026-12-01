@@ -2,7 +2,7 @@
 // Login pelo Google com redirecionamento (funciona no iPhone com o caderno instalado na tela de início).
 // Escopo drive.file: o caderno só enxerga o arquivo que ele mesmo criou no Drive.
 const DRIVE = {
-  CLIENT_ID: '', // ← colar aqui o "ID do cliente" do Google Cloud (termina em .apps.googleusercontent.com)
+  CLIENT_ID: '240408362904-j19n1an15pikcn8slfi9m2lbcmnog6kn.apps.googleusercontent.com', // ← colar aqui o "ID do cliente" do Google Cloud (termina em .apps.googleusercontent.com)
   ESCOPO: 'https://www.googleapis.com/auth/drive.file openid email',
   ARQUIVO: 'Caderno de Entregas - backup.json',
   CHAVE: 'caderno-entregas-drive',

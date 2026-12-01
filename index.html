@@ -792,6 +792,7 @@ function conectarDrive(silencioso) {
   const p = new URLSearchParams({ client_id: DRIVE.CLIENT_ID, redirect_uri: enderecoApp(), response_type: 'token',
     scope: DRIVE.ESCOPO, include_granted_scopes: 'true', state: estado });
   if (silencioso) p.set('prompt', 'none');
+  else if (dv.erro === 'sem_permissao') p.set('prompt', 'consent');
   if (dv.email) p.set('login_hint', dv.email);
   location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p;
 }
@@ -807,7 +808,15 @@ function lerRetornoGoogle() {
   if (h.get('access_token')) {
     const novo = !dv.conectado;
     Object.assign(dv, { token: h.get('access_token'), expira: Date.now() + ((parseInt(h.get('expires_in'), 10) || 3600) - 120) * 1000,
-      conectado: true, erro: null, pendente: true });
+      conectado: true, erro: null, detalhe: null, pendente: true });
+    // o Google mostra uma caixa por permissao; se a do Drive ficou desmarcada, o token nao grava nada (visto em 01/12/2026)
+    const escopos = h.get('scope') || '';
+    if (escopos && !escopos.includes('drive.file')) {
+      Object.assign(dv, { token: null, expira: 0, erro: 'sem_permissao' });
+      salvarDv();
+      toast('Faltou marcar a caixa do Google Drive. Toque em "Salvar no Drive agora" e marque a caixa.', 6000);
+      return;
+    }
     salvarDv();
     if (novo) toast('Google Drive conectado');
   } else {
@@ -880,6 +889,7 @@ async function enviarDrive() {
   } catch (e) {
     dv.erro = e.message === '401' ? 'expirou' : (navigator.onLine ? 'falhou' : 'offline');
     dv.detalhe = String(e && e.message || e).slice(0, 200);  // motivo do erro, mostrado na aba Lojas
+    if (/insufficient/i.test(dv.detalhe)) Object.assign(dv, { erro: 'sem_permissao', token: null, expira: 0 });
   }
   enviando = false; salvarDv();
 }
@@ -902,6 +912,7 @@ function renderDrive() {
   if (!$('nuvem')) return;
   let cls = '', txt = '', titulo = '', detalhe = '';
   if (!dv.conectado) { cls = 'mal'; txt = 'Drive não conectado'; titulo = 'Não conectado'; detalhe = 'As entregas estão só neste celular.'; }
+  else if (dv.erro === 'sem_permissao') { cls = 'mal'; txt = 'Drive: falta permissão'; titulo = 'Falta a permissão do Drive'; detalhe = 'Toque em "Salvar no Drive agora". Na tela do Google, MARQUE a caixa "Ver, editar, criar e excluir apenas os arquivos do Google Drive que você usa com este app" e toque em Continuar.'; }
   else if (enviando) { cls = 'espera'; txt = 'Salvando no Drive…'; titulo = 'Salvando…'; }
   else if (dv.pendente && !tokenOk()) { cls = 'espera'; txt = 'Drive: toque para salvar'; titulo = 'Falta salvar no Drive'; detalhe = 'O acesso ao Drive vence de hora em hora. Toque em "Salvar no Drive agora" (abre o Google e volta sozinho).'; }
   else if (dv.pendente && !navigator.onLine) { cls = 'espera'; txt = 'Drive: espera internet'; titulo = 'Esperando internet'; detalhe = 'Salva no Drive sozinho quando o sinal voltar.'; }
@@ -915,11 +926,11 @@ function renderDrive() {
   $('drEnviar').hidden = !dv.conectado; $('drEnviar').disabled = enviando;
   $('drRecuperar').hidden = !dv.conectado; $('drDesligar').hidden = !dv.conectado;
   // aviso na aba Lançar: só quando não está conectado ou quando há entrega esperando o login
-  const alerta = !dv.conectado || (dv.pendente && !tokenOk() && navigator.onLine);
+  const alerta = !dv.conectado || dv.erro === 'sem_permissao' || (dv.pendente && !tokenOk() && navigator.onLine);
   $('alertaDrive').hidden = !alerta;
   if (alerta) {
-    $('alertaTit').textContent = dv.conectado ? 'Falta salvar no Drive' : 'Guarde as entregas no seu Google Drive';
-    $('alertaTxt').textContent = dv.conectado ? 'Tem entrega nova que ainda não foi para o Drive. Toque abaixo: abre o Google e volta sozinho.'
+    $('alertaTit').textContent = dv.erro === 'sem_permissao' ? 'Falta a permissão do Drive' : dv.conectado ? 'Falta salvar no Drive' : 'Guarde as entregas no seu Google Drive';
+    $('alertaTxt').textContent = dv.erro === 'sem_permissao' ? 'Na tela do Google, marque a caixa do Google Drive ("Ver, editar, criar e excluir apenas os arquivos...") e toque em Continuar.' : dv.conectado ? 'Tem entrega nova que ainda não foi para o Drive. Toque abaixo: abre o Google e volta sozinho.'
       : 'Conecte uma vez e o caderno salva sozinho uma cópia no seu Drive a cada entrega. Se trocar de celular, nada se perde.';
     $('alertaBtn').textContent = dv.conectado ? 'Salvar no Drive agora' : 'Conectar ao Google Drive';
   }
